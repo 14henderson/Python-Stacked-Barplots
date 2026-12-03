@@ -8,13 +8,18 @@ from stackedbarplots.core import StackedBarplot
 from stackedbarplots.defaults import StackedPlotStyle
 from stackedbarplots.tools import ColourGradient
 
+
+
+
 class CoreClassTest(unittest.TestCase):
     """Unit tests for StackedBarplot class in core.py.
     Unit tests in this class focus on the general
     functionality of StackedBarplot, including pipeline
     plotting operations. Intended to test runtime errors
     (logic errors related to style tested in CoreStyleTest)."""
-    show_plots = False
+
+    def setUp(self):
+        self.show_plots = False #Debug flag to show plots when running unit tests.
 
 
     def test_set_style(self):
@@ -44,7 +49,7 @@ class CoreClassTest(unittest.TestCase):
         self.assertEqual(style_obj.get_axis_title_style()["xlabel"], test_plot.style.get_axis_title_style()["xlabel"],
                          "Error: XLabel attribute from StackedPlotStyle object not applied to StackedBarplot on set_style().")
         self.assertEqual(style_obj.get_vert_line_style()["show"], test_plot.style.get_vert_line_style()["show"],
-                         "Error: Verticle line show attribute from StackedPlotStyle object not applied to StackedBarplot on set_style().")
+                         "Error: Vertical line show attribute from StackedPlotStyle object not applied to StackedBarplot on set_style().")
         self.assertEqual(style_obj.get_axis_style()["step"], test_plot.style.get_axis_style()["step"],
                          "Error: Step attribute from StackedPlotStyle object not applied to StackedBarplot on set_style().")
 

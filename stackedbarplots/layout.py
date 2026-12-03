@@ -52,18 +52,34 @@ class StackedBarLayoutEngine(matplotlib.layout_engine.LayoutEngine):
         self._colorbar_gridspec = False
 
 
+    def has_legend(self, fig:Figure):
+        """Returns boolean if the figure currently has a set legend."""
+        leg = fig.get_axes()[0].get_legend()
+        return leg is not None
+
+
+    def has_title(self, fig:Figure):
+        """Returns boolean if the figure currently has a set title."""
+        return len(fig.get_suptitle()) > 0
+
+
+    def has_subtitle(self, fig:Figure):
+        """Returns boolean if the figure currently has a set title."""
+        return fig._subtitle is not None
+
+
     def execute(self, fig:Figure) -> None:
         """Perform layout algorithm and move and resize axis and axis elements accordingly."""
-        self.layout_bar_labels(fig)
 
-        if self.plot.get_legend_style()["show"]: self.layout_legend(fig)
+        self.layout_bar_labels(fig)
+        if self.has_legend(fig): self.layout_legend(fig)
 
         self.fig_size_settings["raw_left_margin"] = self.calc_left_margin(fig)
         self.fig_size_settings["raw_right_margin"] = self.calc_right_margin(fig)
         self.fig_size_settings["fig_width_px"] = self.calc_fig_width(fig)
 
         #Figure paratext calculated after figure width (to calculate required text wrapping)
-        if self.plot.get_fig_style()["title"] is not None or self.plot.get_fig_style()["subtitle"]: self.layout_paratext(fig)
+        if self.has_title(fig) or self.has_subtitle(fig): self.layout_paratext(fig)
 
         self.fig_size_settings["raw_top_margin"] = self.calc_top_margin(fig)
         self.fig_size_settings["raw_bottom_margin"] = self.calc_bottom_margin(fig)
@@ -119,7 +135,9 @@ class StackedBarLayoutEngine(matplotlib.layout_engine.LayoutEngine):
 
                 #Threshold for first and last bar on a row; if value is below threshold, move label to outside of bar
                 if self.plot.get_bar_val_label_style()["expelsqueezedends"] is True:
+                    is_squeezed = False
                     if series_index == 0 and font_width > bar_width:
+                        is_squeezed = True
                         an.set_ha("right")
                         an.xy = (rect.get_x() - padding_data_coords, y)
 
@@ -130,8 +148,12 @@ class StackedBarLayoutEngine(matplotlib.layout_engine.LayoutEngine):
 
 
                     elif series_index == len(self.plot.series_labels)-1 and font_width > bar_width:
+                        is_squeezed = True
                         an.set_ha("left")
                         an.xy = (rect.get_x() + rect.get_width() + padding_data_coords, y)
+
+                    #TODO: I believe this might produce a bug if resizing between draws un-expels ends and they really should have their colour inverted.
+                    if is_squeezed: an.set_color(self.plot.get_bar_val_label_style()["fontcolour"]) #Reset colour (in case of colour invert)
 
                 #Hide bar data annotation if squeezed and style dictates it is to be hidden.
                 if self.plot.get_bar_val_label_style()["hidesqueezed"] is not None:
@@ -143,6 +165,12 @@ class StackedBarLayoutEngine(matplotlib.layout_engine.LayoutEngine):
                         an.set_visible(True)
                 else:
                     an.set_visible(True)
+
+        if self.plot.get_axis_title_style()["ylabel"] is not None:
+            self.plot.ax.yaxis.labelpad = 5
+
+        if self.plot.get_axis_title_style()["xlabel"] is not None:
+            self.plot.ax.xaxis.labelpad = 5
 
 
     def layout_legend(self, fig:Figure) -> None:
@@ -185,14 +213,14 @@ class StackedBarLayoutEngine(matplotlib.layout_engine.LayoutEngine):
     def layout_paratext(self, fig:Figure) -> None:
         """Layout paratext around the figure (i.e., (sub)title)."""
 
-        if self.plot.get_fig_style()["subtitle"] is not None:
-            subtitle_pad = 0
-            if self.plot.get_legend_style()["show"] and "above-horizontal" in self.plot.get_legend_style()["placement"]:
-                subtitle_pad += self.plot.ax.get_legend().get_window_extent().y1 - self.plot.ax.get_window_extent().y1
-                subtitle_pad += 20 #Add extra padding between legend and subtitle
+        if self.has_subtitle(fig):
+            subtitle_below_pad = 0
+            if self.has_legend(fig) and "above-horizontal" in self.plot.get_legend_style()["placement"]:
+                subtitle_below_pad += self.plot.ax.get_legend().get_window_extent().y1 - self.plot.ax.get_window_extent().y1
+                subtitle_below_pad += 20 #Add extra padding between legend and subtitle
 
             fig._subtitle.set_transform(mtransforms.IdentityTransform())
-            fig._subtitle.set_position((Auto_Style_Calculations.fig_left_pad, self.plot.ax.get_window_extent().y1+subtitle_pad))
+            fig._subtitle.set_position((Auto_Style_Calculations.fig_left_pad, self.plot.ax.get_window_extent().y1+subtitle_below_pad))
 
             if self.plot.get_fig_style()["subtitlewrap"]:
                 wrap_len = len(self.plot.get_fig_style()["subtitle"])
@@ -202,17 +230,16 @@ class StackedBarLayoutEngine(matplotlib.layout_engine.LayoutEngine):
                     new_text = "\n".join(textwrap.wrap(self.plot.get_fig_style()["subtitle"], wrap_len))
                     fig._subtitle.set_text(new_text)
 
-
-        if self.plot.get_fig_style()["title"] is not None:
-            title_pad = 0
+        if self.has_title(fig):
+            title_below_pad = 0
             if fig._subtitle is not None:
-                title_pad += fig._subtitle.get_window_extent().y1 - self.plot.ax.get_window_extent().y1
-                title_pad += 10 #Add extra padding between subtitle and title
-            elif self.plot.get_legend_style()["show"] and "above-horizontal" in self.plot.get_legend_style()["placement"]:
-                title_pad += self.plot.ax.get_legend().get_window_extent().y1 - self.plot.ax.get_window_extent().y1
+                title_below_pad += fig._subtitle.get_window_extent().y1 - self.plot.ax.get_window_extent().y1
+                title_below_pad += 10 #Add extra padding between subtitle and title
+            elif self.has_legend(fig) and "above-horizontal" in self.plot.get_legend_style()["placement"]:
+                title_below_pad += self.plot.ax.get_legend().get_window_extent().y1 - self.plot.ax.get_window_extent().y1
 
             fig._suptitle.set_transform(mtransforms.IdentityTransform())
-            fig._suptitle.set_position((Auto_Style_Calculations.fig_left_pad, self.plot.ax.get_window_extent().y1+title_pad))
+            fig._suptitle.set_position((Auto_Style_Calculations.fig_left_pad, self.plot.ax.get_window_extent().y1+title_below_pad))
 
             if self.plot.get_fig_style()["titlewrap"]:
                 wrap_len = len(self.plot.get_fig_style()["title"])
@@ -227,13 +254,13 @@ class StackedBarLayoutEngine(matplotlib.layout_engine.LayoutEngine):
         """Calculates the size of the margin between the left of the axes and the left of the figure."""
         m_left_px = 0
         if self.plot.get_axis_title_style()["ylabel"] is not None:
-            m_left_px += self.plot.ax.get_window_extent().x0 - self.plot.ax.yaxis.label.get_tightbbox().x0
+            m_left_px += self.plot.ax.get_window_extent().x0 - self.plot.ax.yaxis.label.get_window_extent().x0
         else:
             labels = [label for label in self.plot.ax.get_yticklabels() if label.get_visible()]
             min_x0 = min(label.get_window_extent().x0 for label in labels)
             m_left_px += self.plot.ax.get_window_extent().x0 - min_x0
 
-        if self.plot.get_legend_style()["show"] and "horizontal" in self.plot.get_legend_style()["placement"]:
+        if self.has_legend(fig) and "horizontal" in self.plot.get_legend_style()["placement"]:
             lgnd_artist = self.plot.ax.get_legend()
             legend_left_over_px = self.plot.fig.get_window_extent().x0 - lgnd_artist.get_window_extent().x0
             if legend_left_over_px > m_left_px:
@@ -244,7 +271,7 @@ class StackedBarLayoutEngine(matplotlib.layout_engine.LayoutEngine):
     def calc_right_margin(self, fig:Figure) -> int:
         """Calculates the size of the margin between the right of the axes and the right of the figure."""
         m_right_px = 0
-        if self.plot.get_legend_style()["show"] and self.plot.get_legend_style()["placement"] == "right-vertical":
+        if self.has_legend(fig) and self.plot.get_legend_style()["placement"] == "right-vertical":
             m_right_px += self.plot.ax.get_legend().get_window_extent().x1 - self.plot.ax.get_window_extent().x1
 
         return m_right_px
@@ -253,11 +280,11 @@ class StackedBarLayoutEngine(matplotlib.layout_engine.LayoutEngine):
     def calc_top_margin(self, fig:Figure) -> int:
         """Calculates the size of the margin between the top of the axes and the top of the figure."""
         m_top_px = 0
-        if self.plot.get_fig_style()["title"] is not None:
+        if self.has_title(fig):
             m_top_px += self.plot.fig._suptitle.get_window_extent().y1 - self.plot.ax.get_window_extent().y1
-        elif self.plot.get_fig_style()["subtitle"] is not None:
+        elif self.has_subtitle(fig):
             m_top_px += self.plot.fig._subtitle.get_window_extent().y1 - self.plot.ax.get_window_extent().y1
-        elif self.plot.get_legend_style()["show"] and self.plot.get_legend_style()["placement"] == "above-horizontal":
+        elif self.has_legend(fig) and self.plot.get_legend_style()["placement"] == "above-horizontal":
             m_top_px += self.plot.ax.get_legend().get_window_extent().y1 - self.plot.ax.get_window_extent().y1
         return m_top_px
 
@@ -265,7 +292,7 @@ class StackedBarLayoutEngine(matplotlib.layout_engine.LayoutEngine):
     def calc_bottom_margin(self, fig:Figure) -> int:
         """Calculates the size of the margin between the bottom of the axes and the bottom of the figure."""
         m_bottom_px = 0
-        if self.plot.get_legend_style()["show"] and self.plot.get_legend_style()["placement"] == "below-horizontal":
+        if self.has_legend(fig) and self.plot.get_legend_style()["placement"] == "below-horizontal":
             m_bottom_px += self.plot.ax.get_window_extent().y0 - self.plot.ax.get_legend().get_window_extent().y0
         elif self.plot.get_axis_title_style()["xlabel"] is not None:
             m_bottom_px += self.plot.ax.get_window_extent().y0 - self.plot.ax.xaxis.label.get_window_extent().y0
