@@ -17,8 +17,7 @@ class PlotsMethodTest(unittest.TestCase):
     settings are correctly implemented."""
 
     def setUp(self):
-        self.show_plots = False
-        self.override_expected_plots = True
+        self.show_plots = False #Debug flag to show plots when running unit tests.
 
 
     def test_custom(self):

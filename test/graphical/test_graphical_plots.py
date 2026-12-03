@@ -19,6 +19,7 @@ class GraphicalPlotsTest(unittest.TestCase):
 
     def setUp(self):
         self.show_plots = False
+        #If a change to codebase is expected to change layout of plots, set to True to reset the 'expected plots'.
         self.override_expected_plots = False
 
 
@@ -100,11 +101,13 @@ class GraphicalPlotsTest(unittest.TestCase):
                           "Europe and Central Asia": [0.5, 5.7, 30.6, 63.2]}
         pov_series = ["Below $3 a day", "\$3-\$10 a day", "\$10-\$30 a day", "Above $30 a day"]
         custom_colours = ColourGradient()
+
+        #Colourblind friendly colour palette from https://jfly.uni-koeln.de/color/image/pallete.jpg
         custom_colours.set_colour_gradient_list([
-            (223, 71, 73),
-            (253, 190, 129),
-            (188, 225, 237),
-            (86, 149, 197)
+            (220, 159, 0),
+            (86, 180, 233),
+            (0, 158, 115),
+            (204, 121, 167)
         ])
 
         poverty_plot = normalised(pov_results, pov_series, bar_colours=custom_colours)
