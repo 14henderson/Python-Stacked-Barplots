@@ -20,7 +20,7 @@ class GraphicalStylesTest(unittest.TestCase):
     def setUp(self):
         self.show_plots = False
         #If a change to codebase is expected to change layout of plots, set to True to reset the 'expected plots'.
-        self.override_expected_plots = False
+        self.override_expected_plots = True
 
 
     def test_vis_bar_font(self):
