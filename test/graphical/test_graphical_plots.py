@@ -99,7 +99,7 @@ class GraphicalPlotsTest(unittest.TestCase):
                           "East Asia and Pacific": [1.6, 30.1, 47.9, 20.4],
                           "North America": [0.9, 1, 10.1, 88],
                           "Europe and Central Asia": [0.5, 5.7, 30.6, 63.2]}
-        pov_series = ["Below $3 a day", "\$3-\$10 a day", "\$10-\$30 a day", "Above $30 a day"]
+        pov_series = ["Below $3 a day", "\\$3-\\$10 a day", "\\$10-\\$30 a day", "Above \\$30 a day"]
         custom_colours = ColourGradient()
 
         #Colourblind friendly colour palette from https://jfly.uni-koeln.de/color/image/pallete.jpg

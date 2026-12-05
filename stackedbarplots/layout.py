@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 
 import warnings
 import textwrap
+import math
 import matplotlib.layout_engine
 from matplotlib.figure import Figure
 import matplotlib.transforms as mtransforms
@@ -265,7 +266,7 @@ class StackedBarLayoutEngine(matplotlib.layout_engine.LayoutEngine):
             legend_left_over_px = self.plot.fig.get_window_extent().x0 - lgnd_artist.get_window_extent().x0
             if legend_left_over_px > m_left_px:
                 warnings.warn("Figure legend has overlapped edge of figure on a call to StackedBarLayoutEngine. Consider adjusting the number of columns used in the legend.")
-        return m_left_px
+        return math.floor(m_left_px)
 
 
     def calc_right_margin(self, fig:Figure) -> int:
@@ -273,8 +274,7 @@ class StackedBarLayoutEngine(matplotlib.layout_engine.LayoutEngine):
         m_right_px = 0
         if self.has_legend(fig) and self.plot.get_legend_style()["placement"] == "right-vertical":
             m_right_px += self.plot.ax.get_legend().get_window_extent().x1 - self.plot.ax.get_window_extent().x1
-
-        return m_right_px
+        return math.floor(m_right_px)
 
 
     def calc_top_margin(self, fig:Figure) -> int:
@@ -286,7 +286,7 @@ class StackedBarLayoutEngine(matplotlib.layout_engine.LayoutEngine):
             m_top_px += self.plot.fig._subtitle.get_window_extent().y1 - self.plot.ax.get_window_extent().y1
         elif self.has_legend(fig) and self.plot.get_legend_style()["placement"] == "above-horizontal":
             m_top_px += self.plot.ax.get_legend().get_window_extent().y1 - self.plot.ax.get_window_extent().y1
-        return m_top_px
+        return math.floor(m_top_px)
 
 
     def calc_bottom_margin(self, fig:Figure) -> int:
@@ -300,13 +300,13 @@ class StackedBarLayoutEngine(matplotlib.layout_engine.LayoutEngine):
             labels = [label for label in self.plot.ax.get_xticklabels() if label.get_visible()]
             min_y0 = min(label.get_window_extent().y0 for label in labels)
             m_bottom_px += self.plot.ax.get_window_extent().y0 - min_y0
-        return m_bottom_px
+        return math.floor(m_bottom_px)
 
 
     def calc_fig_width(self, fig:Figure) -> int:
         """Calculates the width of the figure."""
         if self.plot.get_fig_style()["size"] is None:
-            desired_ax_width = Auto_Style_Calculations.calc_axis_width(len(self.plot.series_labels))*fig.dpi/2.54
+            desired_ax_width = math.floor(Auto_Style_Calculations.calc_axis_width(len(self.plot.series_labels))*fig.dpi/2.54)
         else:
             desired_ax_width = self.plot.get_fig_style()["size"][0]
 
@@ -319,7 +319,7 @@ class StackedBarLayoutEngine(matplotlib.layout_engine.LayoutEngine):
     def calc_fig_height(self, fig:Figure) -> int:
         """Calculates the height of the figure."""
         if self.plot.get_fig_style()["size"] is None:
-            desired_ax_height = Auto_Style_Calculations.calc_axis_height(len(self.plot.category_headings))*fig.dpi/2.54
+            desired_ax_height = math.floor(Auto_Style_Calculations.calc_axis_height(len(self.plot.category_headings))*fig.dpi/2.54)
         else:
             desired_ax_height = self.plot.get_fig_style()["size"][1]
 
