@@ -11,7 +11,13 @@ on:
 jobs:
   tests:
     name: Python unit tests
-    runs-on: ubuntu-latest
+    #Action runner must be windows as plots saved by graphical unit tests on Ubuntu (for example) can be different
+    # (albeit only slightly) dimensions to those created on Windows, which will cause the unit tests to fail (test 
+    # and expected plots must have the same dimensions).
+
+    runs-on: windows-11-arm
+    env:
+      MPLBACKEND: Agg
 
     steps:
       - name: Check out repository
@@ -20,7 +26,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.14.10"
           cache: pip
 
       - name: Install dependencies
@@ -30,3 +36,10 @@ jobs:
 
       - name: Run unit tests
         run: python -m unittest discover -s test -p "test_*.py" -v
+
+      - name: Upload regenerated reference images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: expected-plots-ubuntu
+          path: test/graphical/expected_plots/*.png

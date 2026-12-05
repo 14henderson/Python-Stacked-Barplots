@@ -107,6 +107,10 @@ class StackedBarplot():
         self.style.bar_colours.gradient(len(self.series_labels), DEFAULT_BAR_STYLE.start_colour, DEFAULT_BAR_STYLE.end_colour, DEFAULT_BAR_STYLE.mid_colour)
 
 
+    def set_custom_attributes(self):
+        self.fig._subtitle = None
+
+
     def render(self):
         """Renders the figure given current data and style configuration."""
         self._destroy_fig()
@@ -140,8 +144,6 @@ class StackedBarplot():
             filename: The path and filename to save figure. Must be relative path.
             transparent: If True, the Axes patches will all be transparent. 
             dpi: The resolution in dots per inch. If 'figure', use the figure's dpi value.
-            bbox_inches: Bounding box in inches: only the given portion of the figure is saved. 
-                If 'tight', try to figure out the tight bbox of the figure.
             pad_inches: Amount of padding in inches around the figure when bbox_inches is 
                 'tight'.
             fig_format: The file format, e.g. 'png', 'pdf', 'svg', ... The behavior when this is 
@@ -156,7 +158,6 @@ class StackedBarplot():
         self.fig.savefig(os.path.join(path, filename),
                          transparent=transparent,
                          dpi=dpi,
-                         bbox_inches=bbox_inches,
                          pad_inches=pad_inches,
                          format=fig_format)
 
@@ -168,17 +169,16 @@ class StackedBarplot():
         self._plot_bars()
         self._plot_bar_labels()
         self._plot_axes()
-        self._plot_peritext()
+        self.fig.canvas.draw()
 
         if self.get_legend_style()["show"]:
             self._plot_legend()
         if self.get_vert_line_style()["show"]:
             self._plot_vert_line()
 
+        self._plot_peritext()
         self._plot_paratext()
-
         self.fig.canvas.draw()
-
 
 
     def _destroy_fig(self):
@@ -198,6 +198,7 @@ class StackedBarplot():
     def _plot_bars(self):
         """Internal method. Renders bars and category headings according to stored style configuration."""
         self.fig, self.ax = plt.subplots()
+        self.set_custom_attributes()
 
         layout_engine = StackedBarLayoutEngine(self)
         self.fig.set_layout_engine(layout_engine)
@@ -320,7 +321,7 @@ class StackedBarplot():
 
         if self.get_axis_title_style()["xlabel"] is not None:
             self.ax.set_xlabel(self.get_axis_title_style()["xlabel"],
-                               labelpad=5,
+                               labelpad=0,
                                fontsize=self.get_axis_title_style()["axislabelfontsize"],
                                color=self.get_axis_title_style()["axislabelfontcolour"],
                                )
@@ -345,7 +346,6 @@ class StackedBarplot():
     def _plot_paratext(self):
         """Internal method. Draws paratext (i.e., text around the axis) including title and subtitle."""
 
-        self.fig._subtitle = None
         if self.get_fig_style()["title"] is not None:
             self.fig.suptitle(self.get_fig_style()["title"],
                               fontsize=self.get_fig_style()["titlefontsize"],
