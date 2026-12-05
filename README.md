@@ -4,11 +4,6 @@
 
 ## About
 
-> Are you a social scientist working with Likert-scale data in Python?
-> Do you wish there was an easier way to create horizontal stacked barcharts without having to write 100s of lines of matplotlib code?
-> Do you just need an easy way to create horizontal stacked barcharts in Python?
-> Me too! **Python-Stacked-Barplots is here to help!**
-
 Python-Stacked-Barplots is a Python library that makes it easy to create, customise, save, and diplay **horizontal stacked barcharts**. This library currently supports left-aligned and centred horizontal barplots, but there are future plans to expand this. This library has been written with the intention of being both easy to use, and support a lot of flexibility. 
 
 ## Simple Use
@@ -62,14 +57,19 @@ Custom style settings from the StackedBarplot object can easily be changed. See 
 ```Python
 import stackedbarplots
 
+custom_results = {"1980": [26.42, 33, 47.39], "1990": [39.61, 28.53, 43.60], "2000": [47.90, 29.87, 43.98], "2010": [51.14, 28.10, 38.8], "2020": [57.29, 29.88, 37.07]}
+custom_series_labels = ["Poultry", "Pork", "Beef"]
 custom_colours = stackedbarplots.ColourGradient()
-custom_colours.gradient(len(series_labels), (200, 100, 150), (100, 150, 200))
-custom_plot = stackedbarplots.basic(results, series_labels, title="Custom Plot", bar_colours=custom_colours)
-custom_plot.set_legend_style(show=True, font_size=8)
-custom_plot.set_bar_labels_style(bar_value_format="{0}%", align="left", padding=.5)
-custom_plot.set_axis_style(step=5)
-custom_plot.set_bar_style(bar_height=.5)
-
+custom_colours.set_colour_gradient_list([
+    (92, 128, 186),
+    (241, 137, 87),
+    (213, 81, 83)
+])
+custom_plot = stackedbarplots.basic(custom_results, custom_series_labels, bar_colours=custom_colours, title="Per capita meat consumption in the United States", subtitle="Average per capita meat availability, measured in kilograms per year. This data does not account for consumption-level waste, and therefore actual per capita intake will be slightly lower than meat availability. See https://ourworldindata.org/grapher/per-capita-meat-usa.")
+custom_plot.set_legend_style(show=True)
+custom_plot.set_bar_val_label_style(format="{0:.2f} kg")
+custom_plot.set_axis_style(x_axis_format="{0:.0f} kg")
+custom_plot.set_axis_title_style(y_label="Survey year", x_label="Meat type")
 custom_plot.render()
 custom_plot.show()
 ```
@@ -81,30 +81,36 @@ custom_plot.show()
 #### Advanced Custom-Style Plot
 
 ```Python
-#dataset taken from https://github.com/owid/covid-19-data
 import stackedbarplots
+pov_results = {"Sub-Saharan Africa": [43.3, 48.4, 7.5, 0.8],
+                    "MENA, Afghanistan and Pakistan": [14.5, 52.6, 24.1, 8.8],
+                    "World": [9.8, 41.7, 28.6, 19.9],
+                    "Latin America and Caribbean": [4, 26.7, 48.2, 21.1],
+                    "South Asia": [1.7, 81.9, 16, 0.4],
+                    "East Asia and Pacific": [1.6, 30.1, 47.9, 20.4],
+                    "North America": [0.9, 1, 10.1, 88],
+                    "Europe and Central Asia": [0.5, 5.7, 30.6, 63.2]}
+pov_series = ["Below $3 a day", "\\$3-\\$10 a day", "\\$10-\\$30 a day", "Above \\$30 a day"]
+custom_colours = stackedbarplots.ColourGradient()
 
-custom_colour = stackedbarplots.ColourGradient()
-custom_colour.set_colour_gradient_list([(227, 108, 85), (101, 219, 133)])
+#Colourblind friendly colour palette from https://jfly.uni-koeln.de/color/image/pallete.jpg
+custom_colours.set_colour_gradient_list([
+    (220, 159, 0),
+    (86, 180, 233),
+    (0, 158, 115),
+    (204, 121, 167)
+])
 
-basic_plot = stackedbarplots.centred(dataset, ["Total COVID-19 Deaths Per Million People in 2021", "Total COVID-19 Tests Per 1,000 People in 2021"], fig_size=(10, 8))
-
-basic_plot.set_bar_style(bar_gradient=custom_colour, ordered="descending")
-basic_plot.set_bar_labels_style(bar_value_format="{0:.0f}", font_size=8, align="left", padd_thresh=1000, end_thresh_padd=True, padding=100)
-
-basic_plot.set_fig_style(spine_display=(False, False, False, False))
-basic_plot.set_axis_style(y_font_size=10, x_axis_show=False)
-
-basic_plot.set_legend_style(show=True, placement="above-horizontal", background_colour="white", border_colour="white", transform=[-.2, -.03], font_size=10)
-
-basic_plot.set_vert_line_style(line_style="--", alpha=.9)
-
-basic_plot.render()
+poverty_plot = stackedbarplots.normalised(pov_results, pov_series, bar_colours=custom_colours)
+poverty_plot.set_legend_style(show=True)
+poverty_plot.set_fig_style(title="Distribution of population between different poverty lines",
+                            subtitle="This data is adjusted for inflation and differences in living costs between countries. See https://ourworldindata.org/grapher/distribution-of-population-between-different-poverty-thresholds-stacked-bar.")
+poverty_plot.render()
 basic_plot.save("COVID-Deaths-EU-Tests-Fig.png")
 ```
 
 <p align="center">
-    <img src="https://github.com/14henderson/Python-Stacked-Barplots/blob/main/readmefigures/COVID-Deaths-Tests-Fig.png?raw=true" width=90% alt="Example 4 Horizontal Stacked Barchart created using this library.">
+    <img src="https://github.com/14henderson/Python-Stacked-Barplots/blob/main/readmefigures/Pop-Lines-Dist-Fig.png?raw=true" width=90% alt="Example 4 Horizontal Stacked Barchart created using this library.">
 </p>
 
 #### Other Plots
