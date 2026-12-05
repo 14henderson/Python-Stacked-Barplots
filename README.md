@@ -28,7 +28,7 @@ basic_plot.save("Example-Graph-1.png")
 ```
 
 <p align="center">
-    <img src="https://github.com/14henderson/Python-Stacked-Barplots/blob/Fix(README)-Updated-Readme/readmefigures/Example-Graph-1.png?raw=true" width=60% alt="Example 1 Horizontal Stacked Barchart created using this library.">
+    <img src="https://github.com/14henderson/Python-Stacked-Barplots/blob/Fix(README)-Updated-Readme/readmefigures/Example-Graph-1.png?raw=true" width=80% alt="Example 1 Horizontal Stacked Barchart created using this library.">
 </p>
 
 #### Centred Plot
@@ -47,7 +47,7 @@ centre_plot.save("Example-Graph-2.png")
 ```
 
 <p align="center">
-    <img src="https://github.com/14henderson/Python-Stacked-Barplots/blob/Fix(README)-Updated-Readme/readmefigures/Example-Graph-2.png?raw=true" width=60% alt="Example 2 Horizontal Stacked Barchart created using this library.">
+    <img src="https://github.com/14henderson/Python-Stacked-Barplots/blob/Fix(README)-Updated-Readme/readmefigures/Example-Graph-2.png?raw=true" width=80% alt="Example 2 Horizontal Stacked Barchart created using this library.">
 </p>
 
 #### Simple Custom-Styled Plot
@@ -75,7 +75,7 @@ custom_plot.show()
 ```
 
 <p align="center">
-    <img src="https://github.com/14henderson/Python-Stacked-Barplots/blob/Fix(README)-Updated-Readme/readmefigures/Example-Graph-3.png?raw=true" width=60% alt="Example 3 Horizontal Stacked Barchart created using this library.">
+    <img src="https://github.com/14henderson/Python-Stacked-Barplots/blob/Fix(README)-Updated-Readme/readmefigures/Example-Graph-3.png?raw=true" width=65% alt="Example 3 Horizontal Stacked Barchart created using this library.">
 </p>
 
 #### Advanced Custom-Style Plot
