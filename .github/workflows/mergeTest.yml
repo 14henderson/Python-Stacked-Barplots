@@ -11,7 +11,7 @@ on:
 jobs:
   tests:
     name: Python unit tests
-    runs-on: ubuntu-24.04
+    runs-on: windows-11-arm
     env:
       MPLBACKEND: Agg
 
