@@ -11,6 +11,10 @@ on:
 jobs:
   tests:
     name: Python unit tests
+    #Action runner must be windows as plots saved by graphical unit tests on Ubuntu (for example) can be different
+    # (albeit only slightly) dimensions to those created on Windows, which will cause the unit tests to fail (test 
+    # and expected plots must have the same dimensions).
+
     runs-on: windows-11-arm
     env:
       MPLBACKEND: Agg
