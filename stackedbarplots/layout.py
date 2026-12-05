@@ -88,15 +88,6 @@ class StackedBarLayoutEngine(matplotlib.layout_engine.LayoutEngine):
 
         self.size_figure(fig)
 
-        print("=====Layout engine output=====")
-        if self.has_title(fig): print(f"Title: {self.plot.get_fig_style()['title']}")
-        print(f"Left margin: {self.fig_size_settings['raw_left_margin']}")
-        print(f"Right margin: {self.fig_size_settings['raw_right_margin']}")
-        print(f"Top margin: {self.fig_size_settings['raw_top_margin']}")
-        print(f"Bottom margin: {self.fig_size_settings['raw_bottom_margin']}")
-        print(f"Figure width: {self.fig_size_settings['fig_width_px']}")
-        print(f"Figure height: {self.fig_size_settings['fig_height_px']}")
-
 
     def set(self) -> None:
         """Required override, but redundant in this context."""
