@@ -20,7 +20,7 @@ class GraphicalPlotsTest(unittest.TestCase):
     def setUp(self):
         self.show_plots = False
         #If a change to codebase is expected to change layout of plots, set to True to reset the 'expected plots'.
-        self.override_expected_plots = True
+        self.override_expected_plots = False
 
 
     def test_vis_basic(self):
