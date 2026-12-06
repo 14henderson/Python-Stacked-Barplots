@@ -4,7 +4,7 @@ import stackedbarplots
 results = {"Category 1": [10, 5, 3, 11], "Category 2": [4, 2, 9, 12], "Category 3": [11, 12, 3, 4]}
 series_labels = ["Series 1", "Series 2", "Series 3", "Series 4"]
 
-basic_plot = stackedbarplots.basic(results, series_labels)
+basic_plot = stackedbarplots.basic(results, series_labels, title="Example basic plot.")
 basic_plot.render()
 basic_plot.show()
 
@@ -12,9 +12,25 @@ basic_plot.show()
 #Example Centered Plot
 results_2 = {"Category 1": [10, 5, 3, 11, 5], "Category 2": [4, 2, 9, 12, 3], "Category 3": [11, 12, 3, 4, 2]}
 series_labels_2 = ["Series 1", "Series 2", "Series 3", "Series 4", "Series 5"]
-center_plot = stackedbarplots.centred(results_2, series_labels_2)
+center_plot = stackedbarplots.centred(results_2, series_labels_2, title="Example centred plot.")
 center_plot.render()
 center_plot.show()
+
+
+#Example Normalised Plot
+results_3 = {"Category 1": [10, 5, 3, 11, 5], "Category 2": [4, 2, 9, 12, 3], "Category 3": [11, 12, 3, 4, 2]}
+series_labels_3 = ["Series 1", "Series 2", "Series 3", "Series 4", "Series 5"]
+normalised_plot = stackedbarplots.normalised(results_3, series_labels_3, title="Example normalised plot.")
+normalised_plot.render()
+normalised_plot.show()
+
+
+#Example Normalised Centred Plot
+results_4 = {"Category 1": [10, 5, 3, 11, 5], "Category 2": [4, 2, 9, 12, 3], "Category 3": [11, 12, 3, 4, 2]}
+series_labels_4 = ["Series 1", "Series 2", "Series 3", "Series 4", "Series 5"]
+normalised_centred_plot = stackedbarplots.normalised_centred(results_4, series_labels_4, title="Example normalised centred plot.")
+normalised_centred_plot.render()
+normalised_centred_plot.show()
 
 
 #Example Custom Plot
